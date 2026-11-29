@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日本 11 天行程小幫手</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff8fab">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --pink:#ff8fab; --pink2:#ffe0ea; --blue:#7ec8e3; --blue2:#e2f4fb;
+    --yellow:#ffd966; --yellow2:#fff6d6; --green:#8fd694; --green2:#e6f7e7;
+    --purple:#b8a6ff; --purple2:#efeaff; --ink:#3d3550; --muted:#7a7090;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:18px;line-height:1.6;color:var(--ink);
+    background:linear-gradient(180deg,#fff0f5 0%,#f0f9ff 50%,#fffbea 100%);min-height:100vh;
+    padding-bottom:90px}
+  header{padding:18px 16px 10px;text-align:center}
+  header h1{margin:0;font-size:26px}
+  .clock{display:inline-block;margin-top:6px;background:#fff;border-radius:999px;padding:4px 14px;
+    font-size:16px;box-shadow:0 2px 8px #ffc2d266}
+  .days{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 12px;scroll-snap-type:x mandatory}
+  .days button{flex:0 0 auto;scroll-snap-align:start;border:none;border-radius:16px;padding:8px 14px;
+    font-size:17px;font-weight:bold;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0001}
+  .days button.on{background:var(--pink);color:#fff}
+  main{padding:0 12px;max-width:760px;margin:0 auto}
+  .card{background:#fff;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #ff8fab22}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card h3{margin:0 0 8px;font-size:20px}
+  .tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:15px;margin:2px 4px 2px 0;font-weight:bold}
+  .t-pink{background:var(--pink2)} .t-blue{background:var(--blue2)} .t-yellow{background:var(--yellow2)}
+  .t-green{background:var(--green2)} .t-purple{background:var(--purple2)}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{display:flex;gap:10px;padding:10px 0;border-bottom:2px dashed #f3e6ec}
+  .tl li:last-child{border:none}
+  .tl .time{flex:0 0 74px;font-weight:bold;color:#e05a7d}
+  .tl .tip{display:block;font-size:15px;color:var(--muted)}
+  .tl li>span:last-child{flex:1;min-width:0}
+  .mapbtn{font-size:14px;margin-left:4px;text-decoration:none;background:var(--blue2);border-radius:8px;padding:1px 8px;color:#2a6d86;white-space:nowrap}
+  .leg{border-radius:18px;padding:12px;margin:10px 0;background:var(--blue2)}
+  .leg .route{font-size:20px;font-weight:bold}
+  .leg .note{font-size:15px;color:var(--muted)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .btns a{flex:1 1 140px;text-align:center;text-decoration:none;font-weight:bold;font-size:16px;
+    border-radius:14px;padding:10px 8px;color:#fff;background:#4aa8d0}
+  .btns a.y{background:#ff6b8b} .btns a.s{background:#9b87f5} .btns a.g{background:#5cb85c}
+  .opt{display:block;border:3px solid #f6e3ea;border-radius:18px;padding:12px;margin:8px 0;cursor:pointer;background:#fffafc}
+  .opt input{transform:scale(1.4);margin-right:8px}
+  .opt.on{border-color:var(--pink);background:var(--pink2)}
+  .opt .d{font-size:15px;color:var(--muted);display:block;margin-left:30px}
+  .slot{margin-top:14px;font-weight:bold;font-size:19px}
+  .stay{background:var(--yellow2);border-radius:18px;padding:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -3px 12px #0001;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;border:none;background:none;font-size:14px;color:var(--muted);padding:4px 0;font-weight:bold}
+  nav button span{display:block;font-size:24px}
+  nav button.on{color:#e05a7d}
+  .check label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed #eee}
+  .check input{transform:scale(1.5);margin-top:8px}
+  .small{font-size:15px;color:var(--muted)}
+  .hide{display:none}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  td{padding:8px 4px;border-bottom:2px dashed #eee;vertical-align:top}
+  .spot{display:flex;flex-direction:column;gap:8px;background:#fffafc;border-radius:16px;padding:10px;margin-top:4px}
+  .spot .pic{width:100%;height:170px;border-radius:14px;background:linear-gradient(135deg,var(--pink2),var(--blue2));
+    background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:30px}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .links a{font-size:14px;text-decoration:none;border-radius:10px;padding:3px 10px;font-weight:bold;white-space:nowrap}
+  .l-map{background:var(--blue2);color:#2a6d86} .l-wiki{background:var(--green2);color:#2f7a35} .l-img{background:var(--yellow2);color:#8a6400}
+  .flight{background:linear-gradient(135deg,#e2f4fb,#efeaff);border-radius:18px;padding:12px;margin-top:10px}
+  .reset{border:none;background:var(--purple2);border-radius:12px;padding:8px 14px;font-size:16px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗾 日本 11 天行程小幫手</h1>
+  <div class="clock">🇯🇵 日本時間 <b id="jpTime">--:--</b></div>
+</header>
+
+<div class="days" id="dayBar"></div>
+<main id="app"></main>
+
+<nav id="nav">
+  <button data-tab="plan" class="on"><span>📅</span>行程</button>
+  <button data-tab="train"><span>🚄</span>查車次</button>
+  <button data-tab="pick"><span>🍜</span>選擇</button>
+  <button data-tab="mine"><span>💖</span>我的選擇</button>
+  <button data-tab="list"><span>✅</span>清單</button>
+</nav>
+
+<script>
+/* =========================================================
+   行程資料：要改內容，只要改這一段就好
+   plan  = 每天的時間表 [時間, 做什麼, 小提醒, 地圖關鍵字(可省略)]
+   legs  = 當天要搭的車 {f:出發站, t:抵達站, m:交通方式, n:說明, k:種類}
+           k: 'jr'(JR) 'west'(JR西日本) 'bus'(高速巴士) 'local'(市區)
+   picks = 可以選的項目 {slot:分類, opts:[{n:名稱, d:說明}]}
+   ========================================================= */
+const FLIGHTS = {
+  1:  {no:'BR108 長榮航空', dep:'07:00 高雄小港', arr:'11:25 成田機場 T1', note:'2/13（六）去程'},
+  11: {no:'BR107 長榮航空', dep:'12:25 成田機場 T1', arr:'15:45 高雄小港', note:'2/23（二）回程，日本國定假日（天皇誕生日）'}
+};
+
+const DAYS = [
+ {d:1, date:'2/13（六）', area:'東京', title:'成田入境 → 淺草、晴空塔', stay:'東急ステイ築地（備選：MUJI HOTEL GINZA）',
+  plan:[
+   ['07:00','高雄小港起飛（BR108）','約 3 小時 25 分'],
+   ['11:25','抵達成田機場 T1','入境 + 領行李約 1 小時；買 Suica、換日幣','成田国際空港'],
+   ['12:45','京成「Access 特急」直達東銀座','約 70 分不用換車，到飯店寄放行李','東銀座駅'],
+   ['15:00','淺草寺、雷門、仲見世通','東銀座搭都營淺草線直達淺草約 15 分','浅草寺','浅草寺'],
+   ['17:30','晴空塔看夜景','從淺草步行約 20 分','東京スカイツリー','東京スカイツリー']],
+  legs:[
+   {f:'成田空港駅',t:'東銀座駅',m:'京成 Access 特急（直通都營淺草線）',n:'約 70 分，Suica 可直接刷',k:'local'},
+   {f:'東銀座駅',t:'浅草駅',m:'都營淺草線',n:'約 15 分',k:'local'},
+   {f:'浅草駅',t:'とうきょうスカイツリー駅',m:'步行 / 東武線',n:'步行約 20 分',k:'local'}],
+  picks:[
+   {slot:'晚餐',opts:[{n:'淺草今半',q:'浅草今半 本店',d:'壽喜燒老店，想吃好一點選這個'},{n:'晴空塔城美食街',q:'東京ソラマチ',d:'選擇多、看完夜景直接吃'},{n:'淺草文字燒',q:'浅草 もんじゃ焼き',d:'雷門附近，便宜好玩'}]},
+   {slot:'點心',opts:[{n:'仲見世通邊走邊吃',q:'仲見世通り',d:'人形燒、炸饅頭'},{n:'淺草菠蘿麵包',q:'浅草 メロンパン',d:'現烤外酥內軟'}]}]},
+
+ {d:2, date:'2/14（日）', area:'東京', title:'東京市區一日遊', stay:'東急ステイ築地（今天可以洗衣服）',
+  plan:[
+   ['08:00','築地場外市場吃早餐','週日部分店家休息，早點去比較多攤開','築地場外市場','築地場外市場'],
+   ['10:30','銀座逛街','週日中央通是「步行者天國」，整條路可以走','銀座','銀座'],
+   ['13:00','原宿、明治神宮、表參道','JR 山手線','明治神宮','明治神宮'],
+   ['16:30','澀谷十字路口、SHIBUYA SKY 看夕陽','展望台要先網路訂票','SHIBUYA SKY','渋谷スクランブルスクエア'],
+   ['19:00','新宿逛街、早點回飯店','明天早起搭新幹線','思い出横丁','思い出横丁']],
+  legs:[
+   {f:'築地駅',t:'銀座駅',m:'步行 / 地鐵',n:'步行約 15 分',k:'local'},
+   {f:'銀座駅',t:'原宿駅',m:'地鐵 + JR',n:'約 25 分',k:'local'},
+   {f:'原宿駅',t:'渋谷駅',m:'JR 山手線',n:'1 站',k:'local'},
+   {f:'渋谷駅',t:'新宿駅',m:'JR 山手線',n:'約 7 分',k:'local'}],
+  picks:[
+   {slot:'早餐（築地）',opts:[{n:'玉子燒 + 烤扇貝',q:'築地場外市場 玉子焼',d:'邊走邊吃'},{n:'海鮮丼',q:'築地場外市場 海鮮丼',d:'坐下來好好吃一碗'}]},
+   {slot:'午餐（表參道）',opts:[{n:'炸豬排',q:'表参道 とんかつ',d:'表參道一帶名店多'},{n:'拉麵',q:'原宿 ラーメン',d:'快速解決'}]},
+   {slot:'晚餐（新宿）',opts:[{n:'思い出橫丁烤雞串',q:'思い出横丁',d:'昭和小巷氣氛'},{n:'新宿燒肉',q:'新宿 焼肉',d:'吃飽一點'}]}]},
+
+ {d:3, date:'2/15（一）', area:'秋田', title:'秋田新幹線北上：角館 → 乳頭溫泉', stay:'乳頭溫泉鄉（鶴之湯、妙乃湯等）', pass:'JR EAST PASS 第 1 天',
+  plan:[
+   ['07:30','東京站搭「小町 Komachi」','先買鐵路便當；❄️ 秋田段大雪可能誤點 30 分～1 小時，後面行程別排太緊','東京駅','秋田新幹線'],
+   ['約 10:30','角館：武家屋敷通','冬天是雪景黑板牆','角館武家屋敷通り','角館の武家屋敷'],
+   ['14:00','小町到田澤湖站','約 15 分'],
+   ['14:30','巴士到乳頭溫泉鄉','約 50 分，很多旅館有接駁','乳頭温泉郷','乳頭温泉郷'],
+   ['傍晚','泡乳白色野天溫泉','鶴之湯要很早訂','鶴の湯温泉','鶴の湯温泉']],
+  legs:[
+   {f:'東京駅',t:'角館駅',m:'秋田新幹線 小町',n:'約 3 小時，PASS 可搭。❄️ 大雪可能誤點，出發前先按「運行狀況」',k:'jr'},
+   {f:'角館駅',t:'田沢湖駅',m:'秋田新幹線 小町',n:'約 15 分',k:'jr'},
+   {f:'田沢湖駅',t:'乳頭温泉郷',m:'羽後交通巴士',n:'約 50 分，班次少要先查',k:'local'}],
+  picks:[
+   {slot:'午餐（角館）',opts:[{n:'稻庭烏龍麵',q:'角館 稲庭うどん',d:'秋田三大名物之一'},{n:'比內地雞親子丼',q:'角館 比内地鶏 親子丼',d:'日本三大地雞'}]},
+   {slot:'晚餐',opts:[{n:'溫泉旅館晚餐',q:'',d:'山菜鍋、炭烤山女魚'}]}]},
+
+ {d:4, date:'2/16（二）', area:'秋田', title:'田澤湖 → 秋田市', stay:'EN HOTEL Akita', pass:'JR EAST PASS 第 2 天',
+  plan:[
+   ['09:30','再泡一次溫泉後退房','巴士回田澤湖'],
+   ['11:00','田澤湖畔、金色「辰子像」','日本最深的湖','たつこ像','田沢湖'],
+   ['14:00','小町到秋田站','約 1 小時'],
+   ['15:30','千秋公園、秋田市民市場','車站步行範圍','秋田市民市場','千秋公園'],
+   ['18:00','美食晚餐','']],
+  legs:[
+   {f:'乳頭温泉郷',t:'田沢湖駅',m:'羽後交通巴士',n:'約 50 分',k:'local'},
+   {f:'田沢湖駅',t:'秋田駅',m:'秋田新幹線 小町',n:'約 1 小時。❄️ 田澤湖線一帶下大雪時容易誤點',k:'jr'}],
+  picks:[
+   {slot:'晚餐（米棒鍋）',opts:[{n:'秋田きりたんぽ屋 秋田站前本店',q:'秋田きりたんぽ屋 秋田駅前本店',d:'醬油 / 獵人味噌兩種口味，有秋田全縣地酒'},{n:'とっぴんぱらりのぷ',q:'とっぴんぱらりのぷ 秋田',d:'用餐中有生剝鬼巡店，好拍照'},{n:'秋田乃瀧',q:'秋田乃瀧',d:'濱燒米棒鍋、石燒桶鍋（2 人份起）'}]},
+   {slot:'市場點心',opts:[{n:'婆婆冰（ババヘラ）',q:'ババヘラアイス',d:'玫瑰花造型冰淇淋'},{n:'味噌烤米棒',q:'秋田市民市場',d:'炭烤香'}]}]},
+
+ {d:5, date:'2/17（三）', area:'埼玉', title:'秋田 → 埼玉：小江戶川越', stay:'レフ大宮 by ベッセルホテルズ', pass:'JR EAST PASS 第 3 天',
+  plan:[
+   ['08:30','秋田站搭小町南下','到大宮約 3.5 小時'],
+   ['12:30','大宮站寄放行李','','レフ大宮 by ベッセルホテルズ'],
+   ['13:30','JR 川越線到川越','約 20～25 分'],
+   ['14:00','藏造老街、時之鐘、菓子屋橫丁','穿好走的鞋','時の鐘 川越','時の鐘 (川越市)'],
+   ['16:00','川越冰川神社','鯛魚籤很有名','川越氷川神社','川越氷川神社'],
+   ['18:00','鰻魚飯晚餐後回大宮','']],
+  legs:[
+   {f:'秋田駅',t:'大宮駅',m:'秋田新幹線 小町',n:'約 3 小時 30 分。❄️ 可能誤點，川越行程可以彈性縮短',k:'jr'},
+   {f:'大宮駅',t:'川越駅',m:'JR 川越線',n:'約 20～25 分，PASS 可搭',k:'jr'},
+   {f:'川越駅',t:'大宮駅',m:'JR 川越線',n:'回飯店',k:'jr'}],
+  picks:[
+   {slot:'晚餐（鰻魚飯）',opts:[{n:'川越 いちのや',q:'川越 いちのや',d:'1832 年創業，平日比較好排'},{n:'小川菊',q:'小川菊 川越',d:'19:00 最後點餐、週四公休、賣完即止'}]},
+   {slot:'下午點心',opts:[{n:'烤地瓜 / 地瓜冰淇淋',q:'川越 芋 スイーツ',d:'川越是地瓜之鄉'},{n:'菓子屋橫丁古早味糖果',q:'菓子屋横丁',d:'可以買來當伴手禮'}]}]},
+
+ {d:6, date:'2/18（四）', area:'埼玉→富山', title:'大宮 → 北陸新幹線 → 富山', stay:'ダイワロイネットホテル富山駅前（連住 3 晚）', pass:'JR EAST PASS 第 4 天',
+  plan:[
+   ['08:30','武藏一宮 冰川神社','大宮站步行約 15 分','武蔵一宮氷川神社','氷川神社'],
+   ['10:00','鐵道博物館','週二休館，今天週四 OK','鉄道博物館','鉄道博物館 (さいたま市)'],
+   ['13:30','大宮站搭北陸新幹線','上越妙高→富山要補票'],
+   ['16:00','富山站 check-in','','ダイワロイネットホテル富山駅前'],
+   ['16:30','富山站前散步、早點休息','環水公園留到 Day 7']],
+  legs:[
+   {f:'大宮駅',t:'鉄道博物館駅',m:'New Shuttle',n:'1 站',k:'local'},
+   {f:'大宮駅',t:'富山駅',m:'北陸新幹線',n:'約 2 小時；上越妙高以西需補票',k:'west'}],
+  picks:[
+   {slot:'午餐',opts:[{n:'鐵道博物館鐵路便當',q:'鉄道博物館',d:'在展示車廂裡吃'}]},
+   {slot:'晚餐',opts:[{n:'白えび亭（富山站內）',q:'白えび亭 富山駅',d:'招牌白蝦天丼，11:00～20:00'},{n:'西町大喜 とやマルシェ店',q:'西町大喜 とやマルシェ店',d:'富山黑拉麵，站內就有'}]}]},
+
+ {d:7, date:'2/19（五）', area:'富山', title:'富山市區慢遊（睡飽再出門）', stay:'ダイワロイネットホテル富山駅前',
+  plan:[
+   ['09:30','睡飽、飯店早餐','今天完全不趕'],
+   ['10:30','富山市玻璃美術館','隈研吾設計，搭路面電車','富山市ガラス美術館','富山市ガラス美術館'],
+   ['12:00','西町午餐','步行可到'],
+   ['13:30','富山城址公園','步行約 10 分','富山城址公園','富山城'],
+   ['14:30','路面電車到岩瀨老街','港町老屋、酒藏','岩瀬 富山','岩瀬 (富山市)'],
+   ['16:30','富岩運河環水公園、天門橋','世界最美星巴克等點燈','富岩運河環水公園','富岩運河環水公園'],
+   ['18:30','晚餐','富山站周邊']],
+  legs:[
+   {f:'富山駅',t:'西町',m:'富山地鐵路面電車',n:'約 10 分',k:'local'},
+   {f:'富山駅',t:'岩瀬浜駅',m:'富山港線路面電車',n:'約 25 分',k:'local'}],
+  picks:[
+   {slot:'午餐',opts:[{n:'西町大喜 本店',q:'西町大喜 西町本店',d:'元祖富山黑拉麵，記得配白飯'},{n:'白えび亭',q:'白えび亭 富山駅',d:'沒吃到白蝦就補吃'}]},
+   {slot:'晚餐（富山灣壽司）',opts:[{n:'きときと寿し',q:'きときと寿し 富山',d:'富山站步行約 10 分'},{n:'すし玉 富山駅店',q:'すし玉 富山駅店',d:'富山站步行約 5 分'}]}]},
+
+ {d:8, date:'2/20（六）', area:'富山', title:'經典二選一：海景寒鰤 or 合掌村', stay:'ダイワロイネットホテル富山駅前',
+  plan:[
+   ['09:00','富山 → 高岡（高岡大佛、國寶瑞龍寺）','愛之風富山鐵道約 20 分','高岡大仏','高岡大仏'],
+   ['11:00','A 案：雨晴海岸','冬天晴天看雪山浮在海上','雨晴海岸','雨晴海岸'],
+   ['12:30','A 案：冰見番屋街午餐','冰見線終點轉巴士','ひみ番屋街','ひみ番屋街'],
+   ['11:00','B 案：五箇山相倉合掌村','世界遺產巴士約 1 小時 18 分，往高岡末班約 16:45','相倉合掌造り集落','相倉'],
+   ['17:30','B 案加碼：相倉點燈（2/20～21）','點燈時巴士已收班，想看要改住五箇山'],
+   ['16:00','回飯店休息、買伴手禮','明天早起']],
+  legs:[
+   {f:'富山駅',t:'高岡駅',m:'あいの風とやま鉄道',n:'約 20 分',k:'west'},
+   {f:'高岡駅',t:'雨晴駅',m:'JR 冰見線（A 案）',n:'約 20 分',k:'west'},
+   {f:'高岡駅',t:'相倉口',m:'世界遺產巴士（B 案）',n:'約 1 小時 18 分',k:'bus'}],
+  picks:[
+   {slot:'今天去哪（經典二選一）',opts:[{n:'A：雨晴海岸 + 冰見寒鰤',q:'雨晴海岸',d:'看海上雪山、吃當季寒鰤，比較輕鬆'},{n:'B：五箇山相倉合掌村',q:'相倉合掌造り集落',d:'世界遺產雪景，要注意回程末班車'}]},
+   {slot:'午餐',opts:[{n:'冰見寒鰤丼 / 鰤しゃぶ',q:'ひみ番屋街',d:'12～2 月當季'},{n:'五箇山豆腐、山菜料理',q:'五箇山 豆腐',d:'選 B 案時'}]},
+   {slot:'晚餐',opts:[{n:'白えび亭 富山特製天丼',q:'白えび亭 富山駅',d:'白蝦 + 鰤魚 + 螢火魷魚'},{n:'富山站前居酒屋',q:'富山駅 居酒屋',d:'輕鬆吃'}]}]},
+
+ {d:9, date:'2/21（日）', area:'富山→富士山', title:'富山 → 東京 → 河口湖', stay:'レイクヴィラ河口湖 / 河口湖溫泉旅館',
+  plan:[
+   ['08:00','富山站搭北陸新幹線','到東京約 2 小時 10 分'],
+   ['10:30','東京站 → 新宿','JR 中央線約 15 分'],
+   ['11:30','Busta 新宿 4F 搭高速巴士','週日人多，一定要先網路訂位','バスタ新宿'],
+   ['14:00','河口湖 check-in','','レイクヴィラ河口湖'],
+   ['15:00','大石公園、河口湖畔看夕陽','河口湖周遊巴士','大石公園','河口湖'],
+   ['20:00','加碼：河口湖冬季煙火（20:00～20:20）','2027 年日期未公布，往年 1 月底～2/23 的週六日施放；主會場大池公園，河口湖站步行約 20 分。北岸的周遊巴士末班很早，要穿暖','大池公園 河口湖','河口湖冬花火']],
+  legs:[
+   {f:'富山駅',t:'東京駅',m:'北陸新幹線',n:'約 2 小時 10 分',k:'west'},
+   {f:'東京駅',t:'新宿駅',m:'JR 中央線',n:'約 15 分',k:'jr'},
+   {f:'バスタ新宿',t:'河口湖駅',m:'高速巴士',n:'約 1 小時 50 分；也可搭特急富士回遊',k:'bus'}],
+  picks:[
+   {slot:'新宿 → 河口湖怎麼去',opts:[{n:'高速巴士',q:'',d:'便宜，約 2,200 日圓'},{n:'特急「富士回遊」',q:'',d:'最快約 1 小時 53 分，不怕塞車'}]},
+   {slot:'晚餐',opts:[{n:'ほうとう不動 河口湖站前店',q:'ほうとう不動 河口湖駅前店',d:'餺飥，11:00～19:00，只收現金'},{n:'旅館晚餐',q:'',d:'住溫泉旅館時'}]}]},
+
+ {d:10, date:'2/22（一）', area:'富士山→東京', title:'富士山經典景點 → 回東京', stay:'東急ステイ新宿（今天可以洗衣服）',
+  plan:[
+   ['07:00','早餐、看晴朗的富士山','早上 7～9 點最不容易被雲遮'],
+   ['08:30','新倉山淺間公園（五重塔 + 富士山）','下吉田站，爬約 400 階','新倉山浅間公園','新倉山浅間公園'],
+   ['11:00','忍野八海','巴士約 20～30 分','忍野八海','忍野八海'],
+   ['13:00','吉田烏龍麵午餐','富士吉田市區'],
+   ['16:00','河口湖站搭巴士回新宿','17:00 前出發避開塞車'],
+   ['19:00','新宿 check-in 後最後採買','明天一早要去機場，伴手禮今晚買完','新宿']],
+  legs:[
+   {f:'河口湖駅',t:'下吉田駅',m:'富士急行線',n:'約 15 分（JR PASS 不含）',k:'local'},
+   {f:'下吉田駅',t:'忍野八海',m:'巴士',n:'約 20～30 分',k:'local'},
+   {f:'河口湖駅',t:'バスタ新宿',m:'高速巴士',n:'約 1 小時 50 分',k:'bus'}],
+  picks:[
+   {slot:'午餐',opts:[{n:'吉田烏龍麵',q:'吉田のうどん',d:'麵很 Q 很硬，配櫻花馬肉'},{n:'ほうとう不動',q:'ほうとう不動',d:'昨天沒吃到的話'}]},
+   {slot:'晚餐（慶功宴）',opts:[{n:'新宿燒肉',q:'新宿 焼肉',d:''},{n:'新宿壽喜燒',q:'新宿 すき焼き',d:''}]}]},
+
+ {d:11, date:'2/23（二）', area:'東京', title:'新宿 → 成田機場 → 回高雄', stay:'—',
+  plan:[
+   ['07:30','飯店退房','日本國定假日（天皇誕生日），電車人會比較多'],
+   ['08:00','新宿站搭成田特快 N\'EX','約 80～90 分，要先劃位','新宿駅'],
+   ['09:45','抵達成田 T1：報到、退稅、逛免稅店','國際線起飛前 2.5 小時到','成田空港 第1ターミナル'],
+   ['12:25','BR107 起飛','15:45 抵達高雄']],
+  legs:[
+   {f:'新宿駅',t:'成田空港駅',m:'成田特快 N\'EX',n:'約 80～90 分，全車對號座',k:'jr'}],
+  picks:[
+   {slot:'早餐',opts:[{n:'新宿站買鐵路便當',q:'新宿駅 駅弁',d:'在 N\'EX 上吃'},{n:'成田機場吃',q:'成田空港 第1ターミナル レストラン',d:'到機場再慢慢吃'}]}]}
+];
+
+const CHECKS = [
+ '乳頭溫泉、河口湖住宿最先訂（最難訂）',
+ '網路買 JR EAST PASS（5 日券 35,000 日圓），並預訂 Day 3、5、6 的新幹線對號座',
+ 'Day 6 上越妙高 → 富山補票',
+ '預訂新宿 ↔ 河口湖巴士（2/21 是週日）、SHIBUYA SKY',
+ '2/23 回程的成田特快 N\'EX 先劃位（日本國定假日）',
+ '川越いちのや假日要預約套餐',
+ '冬天裝備：防滑雪靴、發熱衣、防風外套、手套',
+ '帶現金：ほうとう不動等老店只收現金',
+ '1 月時查河口湖冬季煙火 2027 日期（往年 2/21 週日有放）',
+ '冬天鞋子要防滑：新倉山樓梯、角館雪地可能結冰',
+ '把這個網頁「加到主畫面」，沒網路也能看'
+];
+
+/* ========== 以下是程式，不用改 ========== */
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let day = store.get('day', 1);
+let tab = 'plan';
+let picks = store.get('picks', {});
+let checks = store.get('checks', {});
+
+const enc = encodeURIComponent;
+const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + enc(q);
+const imgSearch = q => 'https://www.google.com/search?tbm=isch&q=' + enc(q);
+const wikiSearch = q => 'https://ja.wikipedia.org/w/index.php?search=' + enc(q);
+const gTransit = (f,t) => 'https://www.google.com/maps/dir/?api=1&origin=' + enc(f) + '&destination=' + enc(t) + '&travelmode=transit';
+function yahooUrl(f,t){
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  return 'https://transit.yahoo.co.jp/search/result?from=' + enc(f) + '&to=' + enc(t) +
+    '&y=' + now.getFullYear() + '&m=' + String(now.getMonth()+1).padStart(2,'0') + '&d=' + String(now.getDate()).padStart(2,'0') +
+    '&hh=' + String(now.getHours()).padStart(2,'0') + '&m1=' + mm[0] + '&m2=' + mm[1] + '&type=1';
+}
+const STATUS = {
+  jr:   {url:'https://traininfo.jreast.co.jp/train_info/', label:'JR 東日本運行狀況'},
+  west: {url:'https://trafficinfo.westjr.co.jp/', label:'JR 西日本運行狀況'},
+  bus:  {url:'https://www.highwaybus.com/', label:'高速巴士訂位 / 時刻'}
+};
+
+function renderDays(){
+  const bar = document.getElementById('dayBar');
+  bar.innerHTML = DAYS.map(x => `<button class="${x.d===day?'on':''}" data-d="${x.d}">Day ${x.d} <small>${x.date.slice(0,4).replace('（','')}</small><br><small>${x.area}</small></button>`).join('');
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => { day = +b.dataset.d; store.set('day', day); render(); });
+  const on = bar.querySelector('.on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});
+  bar.style.display = (tab==='mine' || tab==='list') ? 'none' : 'flex';
+}
+
+function head(x){
+  const fl = FLIGHTS[x.d];
+  return `<div class="card"><h2>Day ${x.d}｜${x.title}</h2>
+    <span class="tag t-blue">📆 ${x.date}</span><span class="tag t-pink">📍 ${x.area}</span>${x.pass?`<span class="tag t-purple">🎫 ${x.pass}</span>`:''}
+    <div class="stay" style="margin-top:10px">🏨 今晚住：<b>${x.stay}</b></div>
+    ${fl?`<div class="flight">✈️ <b>${fl.no}</b><br>${fl.dep} → ${fl.arr}<br><span class="small">${fl.note}</span></div>`:''}</div>`;
+}
+
+function viewPlan(x){
+  const rows = x.plan.map(p => {
+    const links = p[3] ? `<div class="links">
+        <a class="l-map" href="${mapUrl(p[3])}" target="_blank" rel="noopener">🗺️ 地圖</a>
+        <a class="l-img" href="${imgSearch(p[3])}" target="_blank" rel="noopener">🖼️ 更多照片</a>
+        ${p[4]?`<a class="l-wiki" data-wiki="${p[4]}" href="${wikiSearch(p[4])}" target="_blank" rel="noopener">📖 介紹</a>`:''}</div>` : '';
+    const body = `<b>${p[1]}</b>${p[2]?`<span class="tip">💡 ${p[2]}</span>`:''}${links}`;
+    return `<li><span class="time">${p[0]}</span><span>${p[4]
+      ? `<div class="spot"><div class="pic" data-img="${p[4]}">📷</div><div>${body}</div></div>` : body}</span></li>`;
+  }).join('');
+  const chosen = x.picks.map((g,i) => { const v = picks[x.d+'-'+i]; return v!=null ? `<span class="tag t-yellow">${g.slot}：${g.opts[v].n}</span>` : ''; }).join('');
+  return head(x) + `<div class="card"><h3>⏰ 今日時間表</h3><ul class="tl">${rows}</ul></div>` +
+    `<div class="card"><h3>🍜 今天的選擇</h3>${chosen || '<span class="small">還沒選，去下面「選擇」分頁挑吧！</span>'}</div>`;
+}
+
+function viewTrain(x){
+  const legs = x.legs.map(l => {
+    const st = STATUS[l.k];
+    return `<div class="leg"><div class="route">${l.f} → ${l.t}</div>
+      <span class="tag t-yellow">${l.m}</span><div class="note">${l.n}</div>
+      <div class="btns">
+        <a href="${gTransit(l.f,l.t)}" target="_blank" rel="noopener">🗺️ Google 即時路線</a>
+        <a class="y" href="${yahooUrl(l.f,l.t)}" target="_blank" rel="noopener">🚃 Yahoo! 乗換（現在出發）</a>
+        ${st?`<a class="${l.k==='bus'?'g':'s'}" href="${st.url}" target="_blank" rel="noopener">⚠️ ${st.label}</a>`:''}
+      </div></div>`;
+  }).join('');
+  return head(x) + `<div class="card"><h3>🚄 今天要搭的車</h3>
+    <p class="small">按按鈕會用「現在的日本時間」幫你查下一班車與延誤資訊（需要網路）。</p>${legs}</div>`;
+}
+
+function viewPick(x){
+  const groups = x.picks.map((g,i) => {
+    const key = x.d+'-'+i;
+    return `<div class="slot">${g.slot}</div>` + g.opts.map((o,j) => `
+      <label class="opt ${picks[key]===j?'on':''}">
+        <input type="radio" name="${key}" value="${j}" ${picks[key]===j?'checked':''}>
+        <b>${o.n}</b> ${(o.q ?? o.n)?`<a class="mapbtn" href="${mapUrl(o.q ?? o.n)}" target="_blank" rel="noopener">🗺️ 地圖</a><a class="mapbtn" style="background:var(--yellow2);color:#8a6400" href="${imgSearch(o.q ?? o.n)}" target="_blank" rel="noopener">🖼️ 照片</a>`:''}
+        ${o.d?`<span class="d">${o.d}</span>`:''}</label>`).join('');
+  }).join('');
+  return head(x) + `<div class="card"><h3>💖 點一下就選好，會自動記住</h3>${groups}</div>`;
+}
+
+function viewMine(){
+  const rows = DAYS.map(x => {
+    const items = x.picks.map((g,i) => { const v = picks[x.d+'-'+i]; return `<div>${g.slot}：<b>${v!=null?g.opts[v].n:'<span class="small">未選</span>'}</b></div>`; }).join('');
+    return `<tr><td><b>Day ${x.d}</b><br><span class="small">${x.area}</span></td><td>${items}<div class="small">🏨 ${x.stay}</div></td></tr>`;
+  }).join('');
+  return `<div class="card"><h2>💖 我的選擇總覽</h2><table>${rows}</table>
+    <p><button class="reset" id="resetPicks">🔄 清除所有選擇</button></p></div>`;
+}
+
+function viewList(){
+  const items = CHECKS.map((c,i) => `<label><input type="checkbox" data-i="${i}" ${checks[i]?'checked':''}><span>${c}</span></label>`).join('');
+  return `<div class="card check"><h2>✅ 行前準備清單</h2>${items}</div>
+    <div class="card"><h3>📌 小提醒</h3><p class="small">立山黑部阿爾卑斯路線冬天封閉（2026 年營業 4/15～11/30）。橫手雪屋祭 2027 年改在 2/12～13，這趟會錯過。白蝦漁期 4～11 月，冬天改吃寒鰤。</p></div>`;
+}
+
+/* 照片：從日文維基百科抓景點代表圖，抓過的會記住 */
+const imgCache = store.get('imgCache', {});
+async function wikiInfo(q){
+  if(imgCache[q]) return imgCache[q];
+  const url = 'https://ja.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1'
+    + '&prop=pageimages|info&piprop=thumbnail&pithumbsize=480&inprop=url&gsrsearch=' + enc(q);
+  const r = await fetch(url); const j = await r.json();
+  const pg = j.query && Object.values(j.query.pages)[0];
+  if(!pg) return null;
+  const info = {img: pg.thumbnail ? pg.thumbnail.source : '', url: pg.fullurl};
+  imgCache[q] = info; store.set('imgCache', imgCache);
+  return info;
+}
+function loadImages(){
+  document.querySelectorAll('[data-img]').forEach(async el => {
+    const q = el.dataset.img;
+    try{
+      const info = await wikiInfo(q);
+      if(info && info.img){ el.style.backgroundImage = `url("${info.img}")`; el.textContent = ''; }
+      const a = document.querySelector(`a[data-wiki="${q}"]`);
+      if(info && info.url && a) a.href = info.url;
+    }catch(e){ /* 沒網路就維持預設圖示 */ }
+  });
+}
+
+function render(){
+  renderDays();
+  const x = DAYS.find(v => v.d===day) || DAYS[0];
+  const app = document.getElementById('app');
+  app.innerHTML = tab==='plan' ? viewPlan(x) : tab==='train' ? viewTrain(x) : tab==='pick' ? viewPick(x) : tab==='mine' ? viewMine() : viewList();
+  app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { picks[r.name] = +r.value; store.set('picks', picks); render(); });
+  app.querySelectorAll('.check input').forEach(c => c.onchange = () => { checks[c.dataset.i] = c.checked; store.set('checks', checks); });
+  const rp = document.getElementById('resetPicks');
+  if(rp) rp.onclick = () => { if(confirm('確定清除所有選擇？')){ picks = {}; store.set('picks', picks); render(); } };
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab===tab));
+  window.scrollTo(0,0);
+  loadImages();
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+
+function tick(){
+  document.getElementById('jpTime').textContent =
+    new Date().toLocaleString('zh-TW',{timeZone:'Asia/Tokyo', month:'numeric', day:'numeric', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false});
+}
+tick(); setInterval(tick, 30000);
+render();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
